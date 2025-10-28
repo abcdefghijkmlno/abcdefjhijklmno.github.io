@@ -1,0 +1,402 @@
+/* ========================
+   Design Tokens
+======================== */
+:root{
+  --bg:#ffffff;
+  --surface:#F7F8FA;
+  --text:#0B1220;
+  --muted:#5A6B81;
+  --primary:#2A67F6;
+  --primary-700:#1E4CC0;
+  --accent:#00B29E;
+  --border:#000000;
+
+  /* New */
+  --radius:12px;
+  --radius-sm:8px;
+  --header-h:56px;
+}
+
+/* ========================
+   Base
+======================== */
+*,
+*::before,
+*::after{ box-sizing:border-box }
+
+/* 変更後 */
+html {
+  scroll-behavior: smooth;
+  background: var(--bg); /* <- これを追加 */
+}
+
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto }
+  *,*::before,*::after{
+    animation-duration:0.001s !important;
+    transition-duration:0.001s !important;
+  }
+}
+
+/* 変更後 (より薄い色) */
+body {
+  margin: 0;
+  font-family: "Noto Sans JP", system-ui, -apple-system, "Hirino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+  color: var(--text);
+  line-height: 1.7;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  position: relative; /* 疑似要素の基準点にする */
+  z-index: 1;         /* コンテンツを背景より手前に */
+  background: transparent; /* body自体は透明にする */
+}
+
+/* ▼ このブロックを丸ごと追加 ▼ */
+
+body::before {
+  content: '';
+  position: fixed; /* 画面に固定 */
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1; /* bodyのコンテンツより後ろに配置 */
+
+  /* bodyから移動してきたグラデーションとアニメーション */
+  background: linear-gradient(-45deg, #e0e8ff, #ffe8e9, #e0f7fa, #fff5fc);
+  background-size: 400% 400%;
+  animation: gradientBG 15s ease infinite;
+
+  /* ちらつき防止のヒント */
+  will-change: background-position;
+}
+
+img{ max-width:100%; height:auto; display:block }
+
+a{ color:var(--primary); text-decoration:none; text-underline-offset:2px; }
+a:hover{ color:var(--primary-700) }
+
+:is(a,button,input,textarea,select,summary,[role="button"],[tabindex]):focus-visible{
+  outline:3px solid #bcd3ff;
+  outline-offset:0px;
+  border-radius:var(--radius-sm);
+}
+
+/* Anchor jump offset = header height + margin */
+:where(section,[id]){ scroll-margin-top: calc(var(--header-h) + 16px); }
+
+/* ========================
+   Layout
+======================== */
+.container{
+  max-width:1040px;
+  margin-inline:auto;
+  padding-inline:24px;
+}
+
+/* 変更後 */
+.header {
+  position: sticky; top: 0; z-index: 50;
+  /* background: transparent; */ /* <- 元の transparent は削除 */
+
+  /* ▼ 85%透明な背景色を適用（元の設定に近い値） */
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner{
+  height:var(--header-h);
+  display:flex; align-items:center; justify-content:space-between;
+}
+
+.brand{ font-weight:600 }
+
+.nav{ display:none; gap:24px }
+.nav a{ color:var(--text) }
+.nav a.active{ border-bottom:2px solid var(--primary); font-weight:600 }
+@media (min-width:768px){ .nav{ display:flex } }
+
+/* ========================
+   Sections & Typography
+======================== */
+.section{ padding-block:64px }
+.h1{ font-size:34px; line-height:44px; margin:0 0 8px }
+.h2{ font-size:28px; line-height:36px; margin:0 0 16px }
+.h3{ font-size:22px; line-height:30px; margin:0 0 8px }
+.muted{ color:var(--muted) }
+
+/* ========================
+   Buttons
+======================== */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center;
+  height:44px; padding-inline:18px;
+  border-radius:var(--radius);
+  font-weight:600; cursor:pointer; border:0;
+  background:transparent; color:inherit;
+  transition:transform .06s ease, background-color .2s ease;
+}
+.btn:active{ transform:translateY(1px) }
+
+.btn-primary{ background:var(--primary); color:#fff }
+.btn-primary:hover{
+  background: var(--primary-700);
+  color: #fff; /* ← これを追加 */
+}
+
+/* ========================
+   Grid & Utilities
+======================== */
+.grid{ display:grid; gap:24px }
+@media (min-width:768px){ .grid-2{ grid-template-columns:repeat(2,1fr) } }
+.flex{ display:flex }
+.items-center{ align-items:center }
+.justify-between{ justify-content:space-between }
+.gap-8{ gap:32px }
+
+/* Visually hidden (for a11y) */
+.sr-only{
+  position:absolute !important; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+}
+
+/* Skip link */
+.skip-link{
+  position:absolute; left:-999px; top:auto; width:1px; height:1px; overflow:hidden;
+}
+.skip-link:focus{
+  left:16px; top:16px; width:auto; height:auto;
+  background:#000; color:#fff; padding:8px 12px; border-radius:8px;
+}
+
+/* ========================
+   Forms
+======================== */
+button,input,textarea,select{ font:inherit; color:inherit }
+.input,.textarea{
+  width:100%;
+  border:3px solid var(--border);
+  border-radius:var(--radius);
+  height:44px;
+  padding:0 12px;
+  background:var(--bg);
+  color:var(--text);
+  accent-color:var(--primary);
+}
+.textarea{
+  height:auto; min-height:140px; padding:12px;
+  resize:vertical;
+}
+label{ display:block; margin-bottom:6px; font-weight:600 }
+.input::placeholder,.textarea::placeholder{ color:var(--muted); opacity:.9 }
+.error{ color:#D64545; font-size:14px }
+.success{ color:#1F8A70 }
+/* チェックボックスのサイズ調整 */
+input[type="checkbox"] {
+  width: 1.15em;
+  height: 1.15em;
+  /* transform の行を削除 */
+}
+
+/* ========================
+   Hero
+======================== */
+.hero{
+  min-height:72vh;
+  display:grid; gap:24px; align-items:center;
+}
+@media (min-width:768px){
+  .hero{ grid-template-columns:1fr 1fr }
+}
+
+/* ========================
+   Lists
+======================== */
+.list{ padding-left:20px }
+
+/* ========================
+   Footer
+======================== */
+/* 変更後 */
+.footer {
+  font-size: 14px; color: var(--muted);
+  border-top: 1px solid var(--border);
+  padding-block: 24px;
+  background: transparent; /* <- これを追加 */
+}
+
+/* 変更後（例：最大幅を広げる） */
+/* 変更後（例：最大幅を広げる） */
+.profile-photo {
+   width: 100%;
+   max-width: 1000px; /* 最大幅は1000pxのまま */
+   border-radius: 10px;
+   display: block;
+   margin: auto;
+   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+   object-fit: contain; 
+  }
+  
+  /* ▼ このブロックを丸ごと差し替え、または追加 ▼ */
+  /* ヒーローセクションの画像専用スタイル */
+  #hero-profile-photo {
+      /* 重要：親要素（グリッドの枠）いっぱいに幅を広げます */
+      width: 100%; 
+      
+      /* 共通の margin:auto を上書きして、中央寄せを解除します */
+      margin: 0; 
+      
+      max-height: 500px; /* 高さを制限（大きすぎると縦長になるため） */
+      object-fit: cover; /* 縦横比を維持しつつ、枠を埋めます */
+  }
+
+/* CSSの一番下に追加 */
+
+@keyframes gradientBG {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+
+}
+/* お問い合わせフォームの同意ラベル専用スタイル */
+#contact-form label[for="agree"] {
+  display: inline;
+  font-weight: normal;
+  margin-bottom: 0;
+}
+/* 1) タイポグラフィを流体に */
+:root{
+  --fs-h1: clamp(26px, 3.2vw, 34px);
+  --fs-h2: clamp(22px, 2.6vw, 28px);
+  --fs-h3: clamp(18px, 2.2vw, 22px);
+  --fs-body: clamp(15px, 1.6vw, 16px);
+}
+body { font-size: var(--fs-body); }
+.h1{ font-size: var(--fs-h1); line-height: 1.3 }
+.h2{ font-size: var(--fs-h2); line-height: 1.35 }
+.h3{ font-size: var(--fs-h3); line-height: 1.4 }
+
+/* 2) 追加ブレークポイント（小さめ端末） */
+@media (max-width: 480px){
+  .section{ padding-block: 48px }
+  .container{ padding-inline: 16px }
+  .btn{ height: 40px; padding-inline: 14px }
+  .grid{ gap: 16px }
+  .header-inner{ height: 52px }
+}
+
+/* 3) 大きめ画面の余白最適化 */
+@media (min-width: 1024px){
+  .section{ padding-block: 80px }
+  .grid-3{ grid-template-columns: repeat(3, 1fr); } /* 必要に応じて */
+}
+
+/* 4) ヒーロー画像の比率と高さの両立 */
+#hero-profile-photo{
+  width: 100%;
+  aspect-ratio: 16 / 9;      /* 比率を固定 */
+  object-fit: cover;
+  max-height: min(60vh, 640px); /* 画面に対して過大にならない */
+}
+
+/* 5) stickyヘッダーのフォールバック背景 */
+.header{
+  background: rgba(255,255,255,0.85); /* フォールバック */
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* 6) iOSセーフエリア（ノッチ）に配慮（任意） */
+.container{ padding-inline: max(24px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+
+/* 7) “ハンバーガーを押すと.navが開く” 前提の開閉クラス（JSで .is-open を切替） */
+.nav{ display: none; }
+.nav.is-open{ display: grid; gap: 12px; padding: 12px 0; }
+@media (min-width:768px){ .nav{ display: flex } }
+
+<!-- すでにある skip-link はそのままでOK --> 
+
+<header class="header">
+  <div class="container header-inner">
+    <a class="brand" href="#hero" aria-label="トップへ">Your Brand</a>
+
+    <!-- ハンバーガー -->
+    <button class="nav-toggle"
+            aria-controls="site-nav"
+            aria-expanded="false"
+            aria-label="メニューを開く">
+      <!-- アイコンは素のCSSでOK：3本線 -->
+      <span aria-hidden="true" style="display:inline-block; width:24px; height:2px; background:currentColor; box-shadow:0 6px 0 currentColor, 0 12px 0 currentColor;"></span>
+    </button>
+
+    <!-- ナビ本体 -->
+    <nav id="site-nav" class="nav" aria-label="メインメニュー">
+      <a href="#about">私について</a>
+      <a href="#skills">スキル</a>
+      <a href="#works">制作物</a>
+      <a href="#contact">お問い合わせ</a>
+    </nav>
+  </div>
+</header>
+
+/* --- ハンバーガーの初期表示（モバイル） --- */
+.nav-toggle{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:40px; height:40px; border:0; background:transparent; cursor:pointer;
+  border-radius: var(--radius-sm);
+}
+.nav-toggle:focus-visible{
+  outline:3px solid #bcd3ff; outline-offset:0;
+}
+
+/* --- モバイルの開閉パネル化 --- */
+@media (max-width: 767.98px){
+  .nav{
+    position: fixed;
+    top: var(--header-h);
+    left: 0; right: 0;
+    background: color-mix(in srgb, var(--bg) 95%, transparent);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.06);
+  }
+  .nav a{ padding: 8px 0; }
+}
+
+/* PCではトグルを隠し、従来通りフレックス表示 */
+@media (min-width: 768px){
+  .nav-toggle{ display:none }
+  .nav{ display:flex; gap:24px; position: static; padding: 0; box-shadow:none; border:0; }
+}
+
+/* 開いたときはページスクロールを抑止（iOS配慮） */
+body.has-nav-open{
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* color-mix が無い環境のフォールバック（上書きされる順序でOK） */
+@supports not (background: color-mix(in srgb, white 85%, transparent)){
+  .header{ background: rgba(255,255,255,.85); }
+  @media (max-width: 767.98px){
+    .nav{ background: rgba(255,255,255,.95); }
+  }
+}
+.nav{ display:none; gap:24px }
+.nav.is-open{ display:grid; gap:12px; padding:12px 0 }
+@media (min-width:768px){ .nav{ display:flex } }
+
